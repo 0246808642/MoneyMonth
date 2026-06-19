@@ -1,0 +1,66 @@
+@model IEnumerable<MoneyMonth.Domain.Entities.Transaction>
+@{
+    ViewData["Title"] = "Transações";
+}
+
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h3 class="text-2xl font-bold text-white">Minhas Transações</h3>
+        <p class="text-zinc-400 text-sm mt-1">Veja todo o histórico de entradas e saídas</p>
+    </div>
+    <a asp-action="Create" class="bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-rose-900/30 transition-all active:scale-[0.98] flex items-center">
+        Nova Transação
+    </a>
+</div>
+
+<div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 backdrop-blur-sm shadow-xl">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+            <thead>
+                <tr class="border-b border-zinc-800 text-zinc-400 text-sm">
+                    <th class="pb-3 font-medium">Data</th>
+                    <th class="pb-3 font-medium">Descrição</th>
+                    <th class="pb-3 font-medium">Conta</th>
+                    <th class="pb-3 font-medium">Categoria</th>
+                    <th class="pb-3 font-medium text-right">Valor</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800/50">
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="py-12 text-center text-zinc-500">
+                            Nenhuma transação cadastrada no momento.
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var t in Model)
+                    {
+                        var isExpense = t.Type == MoneyMonth.Domain.Enums.TransactionType.Expense;
+                        var colorClass = isExpense ? "text-rose-400" : "text-emerald-400";
+                        var amountPrefix = isExpense ? "-" : "+";
+
+                        <tr class="hover:bg-zinc-800/30 transition-colors">
+                            <td class="py-4 text-zinc-400 text-sm">@t.Date.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                            <td class="py-4 text-white font-medium">@t.Description</td>
+                            <td class="py-4 text-zinc-400 text-sm">@(t.Account?.Name ?? "-")</td>
+                            <td class="py-4">
+                                @if(t.Category != null)
+                                {
+                                    <span class="px-2.5 py-1 rounded-full text-xs font-medium border" style="color: @t.Category.Color; border-color: @t.Category.Color; background-color: @(t.Category.Color)15">
+                                        @t.Category.Name
+                                    </span>
+                                }
+                            </td>
+                            <td class="py-4 text-right font-bold @colorClass">
+                                @amountPrefix @t.Amount.ToString("C")
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

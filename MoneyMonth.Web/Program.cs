@@ -25,6 +25,12 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options => {
 builder.Services.AddTransient<Microsoft.AspNetCore.Identity.UI.Services.IEmailSender, MoneyMonth.Web.Services.SmtpEmailSender>();
 builder.Services.AddHttpClient();
 
+// DI para Repositórios e Serviços
+builder.Services.AddScoped<MoneyMonth.Domain.Interfaces.IAccountRepository, MoneyMonth.Infrastructure.Repositories.AccountRepository>();
+builder.Services.AddScoped<MoneyMonth.Domain.Interfaces.ICategoryRepository, MoneyMonth.Infrastructure.Repositories.CategoryRepository>();
+builder.Services.AddScoped<MoneyMonth.Domain.Interfaces.ITransactionRepository, MoneyMonth.Infrastructure.Repositories.TransactionRepository>();
+builder.Services.AddScoped<MoneyMonth.Application.Services.IDashboardService, MoneyMonth.Application.Services.DashboardService>();
+
 builder.Services.AddControllersWithViews();
 
 // Register Repositories
@@ -54,5 +60,22 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 app.MapRazorPages();
+
+using (var scope = app.Services.CreateScope())
+{
+    var userManager = scope.ServiceProvider.GetRequiredService<Microsoft.AspNetCore.Identity.UserManager<ApplicationUser>>();
+    if (!userManager.Users.Any())
+    {
+        var defaultUser = new ApplicationUser 
+        { 
+            UserName = "admin@moneymonth.com", 
+            Email = "admin@moneymonth.com", 
+            EmailConfirmed = true, 
+            FirstName = "Admin", 
+            LastName = "MoneyMonth" 
+        };
+        await userManager.CreateAsync(defaultUser, "Admin123!");
+    }
+}
 
 app.Run();

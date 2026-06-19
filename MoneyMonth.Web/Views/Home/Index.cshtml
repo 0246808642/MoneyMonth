@@ -1,8 +1,165 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@model MoneyMonth.Application.DTOs.DashboardDto
+@{
+    ViewData["Title"] = "Dashboard";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Top Action Bar -->
+<div class="flex justify-between items-center mb-8">
+    <div>
+        <h3 class="text-2xl font-bold text-white">Resumo Financeiro</h3>
+        <p class="text-zinc-400 text-sm mt-1">Visão geral deste mês</p>
+    </div>
+    <a asp-controller="Transaction" asp-action="Create" class="bg-rose-600 hover:bg-rose-500 text-white px-6 py-3 rounded-xl font-bold shadow-lg shadow-rose-900/30 transition-all active:scale-[0.98] flex items-center">
+        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        Nova Transação
+    </a>
 </div>
+
+<!-- Cards -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 backdrop-blur-sm shadow-xl">
+        <div class="flex items-center justify-between">
+            <h4 class="text-zinc-400 font-medium">Saldo Atual</h4>
+            <div class="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>
+            </div>
+        </div>
+        <p class="text-3xl font-bold text-white mt-4">@Model.TotalBalance.ToString("C")</p>
+    </div>
+
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 backdrop-blur-sm shadow-xl">
+        <div class="flex items-center justify-between">
+            <h4 class="text-zinc-400 font-medium">Receitas (Mês)</h4>
+            <div class="w-10 h-10 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+            </div>
+        </div>
+        <p class="text-3xl font-bold text-emerald-400 mt-4">@Model.TotalIncome.ToString("C")</p>
+    </div>
+
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 backdrop-blur-sm shadow-xl">
+        <div class="flex items-center justify-between">
+            <h4 class="text-zinc-400 font-medium">Despesas (Mês)</h4>
+            <div class="w-10 h-10 rounded-lg bg-rose-500/10 flex items-center justify-center">
+                <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+            </div>
+        </div>
+        <p class="text-3xl font-bold text-rose-400 mt-4">@Model.TotalExpenses.ToString("C")</p>
+    </div>
+</div>
+
+<!-- Charts and Tables -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <!-- Chart -->
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 backdrop-blur-sm lg:col-span-1 shadow-xl flex flex-col justify-center items-center">
+        <h4 class="text-lg font-bold text-white mb-6 w-full">Despesas por Categoria</h4>
+        @if (Model.ExpensesByCategory.Any())
+        {
+            <div class="relative w-full max-w-[250px] aspect-square">
+                <canvas id="expensesChart"></canvas>
+            </div>
+        }
+        else
+        {
+            <div class="flex-1 flex flex-col items-center justify-center text-zinc-500 py-10 w-full bg-zinc-950/30 rounded-xl border border-zinc-800/50">
+                <svg class="w-12 h-12 mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                <p class="text-sm">Nenhuma despesa</p>
+            </div>
+        }
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-2xl p-6 backdrop-blur-sm lg:col-span-2 shadow-xl">
+        <div class="flex justify-between items-center mb-6">
+            <h4 class="text-lg font-bold text-white">Transações Recentes</h4>
+            <a href="#" class="text-sm font-medium text-rose-400 hover:text-rose-300">Ver todas</a>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-zinc-800 text-zinc-400 text-sm">
+                        <th class="pb-3 font-medium">Descrição</th>
+                        <th class="pb-3 font-medium">Data</th>
+                        <th class="pb-3 font-medium">Categoria</th>
+                        <th class="pb-3 font-medium text-right">Valor</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-zinc-800/50">
+                    @if (!Model.RecentTransactions.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="py-12 text-center text-zinc-500">
+                                Você ainda não tem transações. Que tal adicionar a primeira?
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var t in Model.RecentTransactions)
+                        {
+                            var isExpense = t.Type == MoneyMonth.Domain.Enums.TransactionType.Expense;
+                            var colorClass = isExpense ? "text-rose-400" : "text-emerald-400";
+                            var amountPrefix = isExpense ? "-" : "+";
+
+                            <tr class="hover:bg-zinc-800/30 transition-colors">
+                                <td class="py-4 text-white font-medium">@t.Description</td>
+                                <td class="py-4 text-zinc-400 text-sm">@t.Date.ToLocalTime().ToString("dd/MM/yyyy")</td>
+                                <td class="py-4">
+                                    @if(t.Category != null)
+                                    {
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-medium border" style="color: @t.Category.Color; border-color: @t.Category.Color; background-color: @(t.Category.Color)15">
+                                            @t.Category.Name
+                                        </span>
+                                    }
+                                </td>
+                                <td class="py-4 text-right font-bold @colorClass">
+                                    @amountPrefix @t.Amount.ToString("C")
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const chartData = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ExpensesByCategory));
+        
+        if (chartData && chartData.length > 0) {
+            const ctx = document.getElementById('expensesChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.map(c => c.CategoryName),
+                    datasets: [{
+                        data: chartData.map(c => c.Amount),
+                        backgroundColor: chartData.map(c => c.Color),
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    cutout: '75%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: '#a1a1aa',
+                                padding: 20,
+                                font: {
+                                    family: "'Inter', sans-serif"
+                                },
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}

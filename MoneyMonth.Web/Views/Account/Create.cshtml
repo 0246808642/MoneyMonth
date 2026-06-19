@@ -1,0 +1,40 @@
+@model MoneyMonth.Application.DTOs.AccountFormDto
+@{
+    ViewData["Title"] = "Nova Conta";
+}
+
+<div class="max-w-2xl mx-auto mt-10">
+    <div class="bg-zinc-900/50 border border-zinc-800 rounded-3xl p-8 backdrop-blur-sm shadow-xl">
+        <h3 class="text-2xl font-bold text-white mb-6">Cadastrar Conta</h3>
+        
+        <form asp-action="Create" method="post" class="space-y-6">
+            <div asp-validation-summary="ModelOnly" class="text-red-400 text-sm"></div>
+
+            <div>
+                <label asp-for="Name" class="block text-sm font-medium text-zinc-400 mb-2">Nome da Conta</label>
+                <input asp-for="Name" class="w-full bg-zinc-950 border border-zinc-800 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" placeholder="Ex: Nubank, Banco do Brasil, Carteira" />
+                <span asp-validation-for="Name" class="text-red-400 text-sm mt-1 block"></span>
+            </div>
+
+            <div>
+                <label asp-for="Balance" class="block text-sm font-medium text-zinc-400 mb-2">Saldo Inicial</label>
+                <div class="relative">
+                    <span class="absolute left-4 top-3 text-zinc-500">R$</span>
+                    <input asp-for="Balance" type="text" data-val="true" data-val-number="O campo Saldo deve ser um número." class="w-full bg-zinc-950 border border-zinc-800 rounded-xl pl-12 pr-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all" placeholder="0,00" />
+                </div>
+                <span asp-validation-for="Balance" class="text-red-400 text-sm mt-1 block"></span>
+            </div>
+
+            <div class="pt-4 flex items-center justify-end space-x-4 border-t border-zinc-800">
+                <a asp-action="Index" class="px-6 py-3 text-zinc-400 hover:text-white font-medium transition-colors">Cancelar</a>
+                <button type="submit" class="bg-rose-600 hover:bg-rose-500 text-white px-8 py-3 rounded-xl font-bold shadow-lg shadow-rose-900/30 transition-all active:scale-[0.98]">
+                    Salvar Conta
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

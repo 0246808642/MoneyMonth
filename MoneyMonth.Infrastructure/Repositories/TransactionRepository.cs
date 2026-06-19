@@ -32,6 +32,16 @@ public class TransactionRepository : ITransactionRepository
             .ToListAsync();
     }
 
+    public async Task<IEnumerable<Transaction>> GetTransactionsByDateRangeAsync(string userId, DateTime startDate, DateTime endDate)
+    {
+        return await _context.Transactions
+            .Include(t => t.Category)
+            .Include(t => t.Account)
+            .Where(t => t.UserId == userId && t.Date >= startDate && t.Date <= endDate)
+            .OrderByDescending(t => t.Date)
+            .ToListAsync();
+    }
+
     public async Task AddAsync(Transaction transaction)
     {
         _context.Transactions.Add(transaction);

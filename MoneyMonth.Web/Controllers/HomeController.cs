@@ -1,31 +1,39 @@
-using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using MoneyMonth.Web.Models;
+using MoneyMonth.Application.Services;
+using MoneyMonth.Domain.Entities;
 
 namespace MoneyMonth.Web.Controllers;
 
+[Authorize]
 public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger;
+    private readonly IDashboardService _dashboardService;
+    private readonly UserManager<ApplicationUser> _userManager;
 
-    public HomeController(ILogger<HomeController> logger)
+    public HomeController(IDashboardService dashboardService, UserManager<ApplicationUser> userManager)
     {
-        _logger = logger;
+        _dashboardService = dashboardService;
+        _userManager = userManager;
     }
 
-    public IActionResult Index()
+    public async Task<IActionResult> Index()
     {
-        return View();
+        var userId = _userManager.GetUserId(User);
+        if (userId == null) return Challenge();
+
+        var now = DateTime.UtcNow;
+        var startDate = new DateTime(now.Year, now.Month, 1).ToUniversalTime();
+        var endDate = startDate.AddMonths(1).AddDays(-1).ToUniversalTime();
+
+        var dashboardData = await _dashboardService.GetDashboardDataAsync(userId, startDate, endDate);
+
+        return View(dashboardData);
     }
 
     public IActionResult Privacy()
     {
         return View();
-    }
-
-    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-    public IActionResult Error()
-    {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }
